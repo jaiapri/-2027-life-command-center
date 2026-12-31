@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>My 2027 Life Command Center</title>
+<meta name="theme-color" content="#FBF6F3" />
+<style>
+  :root {
+    --bg: #FBF6F3;           /* cream */
+    --surface: #FFFDFB;      /* warm porcelain */
+    --surface-2: #F3E5E0;    /* soft blush */
+    --surface-3: #EFE0DA;
+    --ink: #3B2823;          /* deep chocolate */
+    --muted: #7A5C54;        /* cocoa muted */
+    --accent: #C98A82;       /* blush rose */
+    --accent-dark: #A5665E;
+    --choc: #5A372E;         /* rich chocolate button */
+    --choc-hover: #462922;
+    --border: #E4D2CB;
+    --ok: #5E7D63;
+    --warn: #B26B4B;
+    --radius: 16px;
+    --shadow: 0 6px 20px rgba(59, 40, 35, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(251, 246, 243, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--choc), var(--accent));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Desktop Nav */
+  .desktop-nav {
+    display: none;
+    gap: 6px;
+  }
+  .nav-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .nav-btn:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  .nav-btn.active {
+    background: var(--choc);
+    color: #fff;
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px 16px 32px;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .section-head p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Grid & Cards */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 768px) {
+    .desktop-nav { display: flex; }
+    .mobile-nav { display: none !important; }
+    body { padding-bottom: 32px; }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card.soft {
+    background: var(--surface-2);
+    box-shadow: none;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--surface-2);
+    color: var(--choc);
+    border: 1px solid var(--border);
+  }
+  .pill.ok {
+    background: #EAF2EC;
+    color: var(--ok);
+    border-color: #CEE0D2;
+  }
+  .pill.warn {
+    background: #F8ECE6;
+    color: var(--warn);
+    border-color: #EBCFC2;
+  }
+
+  /* Stats */
+  .stat-val {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--ink);
+    margin: 4px 0;
+    letter-spacing: -0.02em;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* Forms & Buttons */
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent-dark);
+    box-shadow: 0 0 0 3px rgba(201, 138, 130, 0.22);
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 640px) {
+    .form-grid.cols-4 { grid-template-columns: 1.5fr 1fr 1fr auto; }
+    .form-grid.cols-3 { grid-template-columns: 1.6fr 1fr auto; }
+  }
+
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+  }
+  .btn-primary {
+    background: var(--choc);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--choc-hover); }
+  .btn-soft {
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+  .btn-soft:hover { background: var(--surface-3); }
+  .btn-danger {
+    background: #F6E4E1;
+    color: #8C3D35;
+    border: 1px solid #E8C5BF;
+  }
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 12px;
+    min-height: 32px;
+    border-radius: 9px;
+  }
+
+  /* Lists */
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .list-item.done {
+    opacity: 0.65;
+  }
+  .list-item.done .item-title {
+    text-decoration: line-through;
+  }
+  .item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .item-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .item-meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .amount.income { color: var(--ok); font-weight: 700; }
+  .amount.expense { color: var(--warn); font-weight: 700; }
+
+  .checkbox {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--choc);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 72px;
+    right: 16px;
+    z-index: 60;
+    background: var(--choc);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 24px rgba(59, 40, 35, 0.2);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-8px);
+    transition: all 0.2s ease;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Mobile Bottom Nav */
+  .mobile-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 18px rgba(59, 40, 35, 0.06);
+  }
+  .mobile-nav button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 12px;
+    min-height: 44px;
+    min-width: 58px;
+    cursor: pointer;
+  }
+  .mobile-nav button.active {
+    background: var(--surface-2);
+    color: var(--choc);
+  }
+  .mobile-nav .ico {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .empty {
+    font-size: 13px;
+    color: var(--muted);
+    padding: 12px 0;
+    text-align: center;
+  }
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 14px 0;
+  }
+  .progress-bar {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--choc));
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-badge">27</div>
+      <div>
+        <h1>My 2027 Command Center</h1>
+        <p>Blush, cream &amp; chocolate · Auto-saved locally</p>
+      </div>
+    </div>
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <button class="nav-btn active" data-tab="home">Home</button>
+      <button class="nav-btn" data-tab="life">Life &amp; Prayers</button>
+      <button class="nav-btn" data-tab="money">Money</button>
+      <button class="nav-btn" data-tab="reports">Reports</button>
+      <button class="nav-btn" data-tab="safety">Safety &amp; Setup</button>
+    </nav>
+  </div>
+</header>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<main class="container">
+
+  <!-- HOME VIEW -->
+  <section id="view-home" class="view active">
+    <div class="section-head">
+      <div>
+        <h2>Welcome back</h2>
+        <p id="today-date"></p>
+      </div>
+      <div class="row">
+        <button class="btn btn-soft btn-sm" id="toggle-customize-btn">Customize Home</button>
+        <button class="btn btn-primary btn-sm" id="quick-backup-btn">Backup Now</button>
+      </div>
+    </div>
+
+    <div id="customize-panel" class="card soft" style="display:none; margin-bottom:16px;">
+      <div class="card-header">
+        <h3 class="card-title">Customize Home Screen</h3>
+        <button class="btn btn-soft btn-sm" id="reset-layout-btn">Reset Order</button>
+      </div>
+      <p style="margin:0 0 10px; font-size:12px; color:var(--muted);">Toggle widgets on/off or reorder them to fit your daily routine.</p>
+      <div id="widget-controls" class="list"></div>
+    </div>
+
+    <div id="home-widgets" class="grid"></div>
+  </section>
+
+  <!-- LIFE & PRAYERS VIEW -->
+  <section id="view-life" class="view">
+    <div class="section-head">
+      <div>
+        <h2>Life, Habits &amp; Prayers</h2>
+        <p>Keep daily tasks and prayer reminders together in one calm space.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Daily Tasks &amp; Habits</h3>
+          <span class="pill" id="life-count-pill">0 done</span>
+        </div>
+        <form id="life-form" class="form-grid cols-3">
+          <input type="text" id="life-title" placeholder="Add a task or habit..." required />
+          <input type="date" id="life-date" required />
+          <button type="submit" class="btn btn-primary">Add</button>
+        </form>
+        <div id="life-list" class="list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Daily Prayer Checklist</h3>
+          <span class="pill warn">Closed-app push needs Supabase</span>
+        </div>
+        <p style="margin:0 0 10px; font-size:12px; color:var(--muted);">
+          Check off prayers below. While this page is open you can use in-app times; background notifications when the app is closed require extra server setup after Supabase is connected.
+        </p>
+        <div id="prayer-list" class="list"></div>
+        <div class="divider"></div>
+        <button class="btn btn-soft btn-sm" id="reset-prayers-btn">Reset Today's Prayers</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MONEY VIEW -->
+  <section id="view-money" class="view">
+    <div class="section-head">
+      <div>
+        <h2>Money Snapshot</h2>
+        <p>Track income and expenses to feed your automatic monthly reports.</p>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div class="card">
+        <div class="stat-label">Total Income</div>
+        <div class="stat-val" id="money-income">$0.00</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Total Expenses</div>
+        <div class="stat-val" id="money-expense">$0.00</div>
+      </div>
+      <div class="card soft">
+        <div class="stat-label">Net Balance</div>
+        <div class="stat-val" id="money-net">$0.00</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title" style="margin-bottom:12px;">Add Transaction</h3>
+      <form id="money-form" class="form-grid cols-4">
+        <input type="text" id="money-label" placeholder="Description (e.g., Groceries, Paycheck)" required />
+        <input type="number" step="0.01" min="0" id="money-amount" placeholder="Amount" required />
+        <select id="money-type">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </form>
+      <div class="row" style="margin-top:10px;">
+        <label style="font-size:12px; color:var(--muted);">Date:</label>
+        <input type="date" id="money-date" style="max-width:190px;" required />
+      </div>
+      <div id="money-list" class="list"></div>
+    </div>
+  </section>
+
+  <!-- REPORTS VIEW -->
+  <section id="view-reports" class="view">
+    <div class="section-head">
+      <div>
+        <h2>Monthly Reports</h2>
+        <p>Review your money, tasks, and net progress for any month.</p>
+      </div>
+      <div class="row">
+        <input type="month" id="report-month" style="max-width:180px;" />
+        <button class="btn btn-primary btn-sm" id="export-report-btn">Export Report JSON</button>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div class="card">
+        <div class="stat-label">Monthly Income</div>
+        <div class="stat-val" id="rep-income">$0.00</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Monthly Expenses</div>
+        <div class="stat-val" id="rep-expense">$0.00</div>
+      </div>
+      <div class="card soft">
+        <div class="stat-label">Monthly Net</div>
+        <div class="stat-val" id="rep-net">$0.00</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Life &amp; Habit Completion</h3>
+        <span class="pill ok" id="rep-rate">0%</span>
+      </div>
+      <p style="margin:0; font-size:13px; color:var(--muted);" id="rep-life-summary">0 of 0 items completed this month.</p>
+      <div class="progress-bar">
+        <div class="progress-fill" id="rep-progress" style="width:0%;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAFETY & SETUP VIEW -->
+  <section id="view-safety" class="view">
+    <div class="section-head">
+      <div>
+        <h2>Polish, Backups &amp; Safety</h2>
+        <p>Automatic local snapshots, manual exports, and future Supabase connection notes.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Automatic Backups</h3>
+          <span class="pill ok" id="auto-backup-status">Active</span>
+        </div>
+        <p style="margin:0 0 12px; font-size:13px; color:var(--muted);">
+          Your data saves automatically to this browser and creates a rolling daily safety snapshot. Export a file anytime before switching devices or hosting sites.
+        </p>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn btn-primary" id="export-all-btn">Download Full Backup (.json)</button>
+          <label class="btn btn-soft" style="cursor:pointer;">
+            Restore Backup
+            <input type="file" id="import-file" accept=".json" style="display:none;" />
+          </label>
+        </div>
+        <div class="divider"></div>
+        <div style="font-size:12px; font-weight:600; color:var(--muted); margin-bottom:6px;">Recent Safety Snapshots</div>
+        <div id="backup-log" class="list"></div>
+      </div>
+
+      <div class="card soft">
+        <div class="card-header">
+          <h3 class="card-title">Supabase &amp; Prayer Push Setup (Later)</h3>
+          <span class="pill">Ready when you are</span>
+        </div>
+        <p style="margin:0 0 10px; font-size:13px; color:var(--muted);">
+          You can host this single HTML file immediately on Netlify Drop, GitHub Pages, or Vercel with zero backend. When you are ready for cross-device sync and closed-app prayer notifications:
+        </p>
+        <div class="form-grid">
+          <input type="text" id="sb-url" placeholder="Supabase Project URL (optional)" />
+          <input type="text" id="sb-key" placeholder="Supabase Anon Key (optional)" />
+          <button class="btn btn-primary" id="save-sb-btn">Save Config Locally</button>
+        </div>
+        <p style="margin:12px 0 0; font-size:12px; color:var(--muted);">
+          Once your Supabase project is working, add a scheduled Edge Function + Web Push subscription to send prayer reminders while the app is closed.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Mobile Bottom Navigation -->
+<nav class="mobile-nav" aria-label="Mobile navigation">
+  <button class="active" data-tab="home"><span class="ico">🏠</span><span>Home</span></button>
+  <button data-tab="life"><span class="ico">✓</span><span>Life</span></button>
+  <button data-tab="money"><span class="ico">$</span><span>Money</span></button>
+  <button data-tab="reports"><span class="ico">◔</span><span>Reports</span></button>
+  <button data-tab="safety"><span class="ico">⚙</span><span>Safety</span></button>
+</nav>
+
+<script>
+(() => {
+  const STORE_KEY = 'my2027_command_center_v1';
+  const BACKUP_KEY = 'my2027_auto_backups_v1';
+
+  const todayISO = () => {
+    const d = new Date();
+    const off = d.getTimezoneOffset();
+    const local = new Date(d.getTime() - off * 60000);
+    return local.toISOString().slice(0, 10);
+  };
+  const monthISO = () => todayISO().slice(0, 7);
+  const fmtMoney = (n) => '$' + Number(n || 0).toFixed(2);
+
+  const DEFAULT_LAYOUT = [
+    { id: 'overview', label: 'Daily Snapshot', enabled: true },
+    { id: 'prayers', label: 'Prayer Checklist', enabled: true },
+    { id: 'tasks', label: 'Today’s Tasks', enabled: true },
+    { id: 'money', label: 'Money Balance', enabled: true },
+    { id: 'safety', label: 'Backup Status', enabled: true }
+  ];
+
+  const DEFAULT_PRAYERS = [
+    { id: 'fajr', name: 'Fajr', time: 'Dawn', done: false },
+    { id: 'dhuhr', name: 'Dhuhr', time: 'Midday', done: false },
+    { id: 'asr', name: 'Asr', time: 'Afternoon', done: false },
+    { id: 'maghrib', name: 'Maghrib', time: 'Sunset', done: false },
+    { id: 'isha', name: 'Isha', time: 'Night', done: false }
+  ];
+
+  function defaultState() {
+    const t = todayISO();
+    return {
+      layout: DEFAULT_LAYOUT,
+      prayers: DEFAULT_PRAYERS,
+      life: [
+        { id: 'l1', title: 'Review monthly goals & priorities', date: t, done: false },
+        { id: 'l2', title: 'Check weekly budget & receipts', date: t, done: false }
+      ],
+      money: [
+        { id: 'm1', label: 'Starting budget note', amount: 500, type: 'income', date: t }
+      ],
+      supabase: { url: '', key: '' }
+    };
+  }
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return {
+        ...defaultState(),
+        ...parsed,
+        layout: Array.isArray(parsed.layout) && parsed.layout.length ? parsed.layout : DEFAULT_LAYOUT,
+        prayers: Array.isArray(parsed.prayers) && parsed.prayers.length ? parsed.prayers : DEFAULT_PRAYERS
+      };
+    } catch {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // Auto-backups
+  function loadBackups() {
+    try {
+      return JSON.parse(localStorage.getItem(BACKUP_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  }
+
+  function createBackup(reason = 'Auto daily snapshot') {
+    const backups = loadBackups();
+    const entry = {
+      at: new Date().toISOString(),
+      day: todayISO(),
+      reason,
+      data: state
+    };
+    backups.unshift(entry);
+    localStorage.setItem(BACKUP_KEY, JSON.stringify(backups.slice(0, 7)));
+  }
+
+  function maybeAutoBackup() {
+    const backups = loadBackups();
+    if (!backups.length || backups[0].day !== todayISO()) {
+      createBackup('Auto daily snapshot');
+    }
+  }
+
+  // Navigation
+  function switchTab(tab) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + tab).classList.add('active');
+    document.querySelectorAll('[data-tab]').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    renderAll();
+  }
+
+  document.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // Render Home
+  function renderHome() {
+    document.getElementById('today-date').textContent = new Date().toLocaleDateString(undefined, {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+
+    const controls = document.getElementById('widget-controls');
+    controls.innerHTML = '';
+    state.layout.forEach((w, idx) => {
+      const item = document.createElement('div');
+      item.className = 'list-item';
+      item.innerHTML = `
+        <div class="item-left">
+          <input type="checkbox" class="checkbox" ${w.enabled ? 'checked' : ''} data-w-toggle="${w.id}" />
+          <span class="item-title">${w.label}</span>
+        </div>
+        <div class="row" style="gap:6px;">
+          <button class="btn btn-soft btn-sm" data-w-move="up" data-w-idx="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+          <button class="btn btn-soft btn-sm" data-w-move="down" data-w-idx="${idx}" ${idx === state.layout.length - 1 ? 'disabled' : ''}>↓</button>
+        </div>
+      `;
+      controls.appendChild(item);
+    });
+
+    controls.querySelectorAll('[data-w-toggle]').forEach(chk => {
+      chk.addEventListener('change', (e) => {
+        const w = state.layout.find(x => x.id === e.target.dataset.wToggle);
+        if (w) w.enabled = e.target.checked;
+        saveState();
+        renderHome();
+      });
+    });
+
+    controls.querySelectorAll('[data-w-move]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.wIdx);
+        const j = btn.dataset.wMove === 'up' ? i - 1 : i + 1;
+        if (j < 0 || j >= state.layout.length) return;
+        [state.layout[i], state.layout[j]] = [state.layout[j], state.layout[i]];
+        saveState();
+        renderHome();
+      });
+    });
+
+    const container = document.getElementById('home-widgets');
+    container.innerHTML = '';
+    const doneTasks = state.life.filter(x => x.done).length;
+    const donePrayers = state.prayers.filter(x => x.done).length;
+    const income = state.money.filter(x => x.type === 'income').reduce((s, x) => s + Number(x.amount), 0);
+    const expense = state.money.filter(x => x.type === 'expense').reduce((s, x) => s + Number(x.amount), 0);
+    const backups = loadBackups();
+
+    state.layout.filter(w => w.enabled).forEach(w => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      if (w.id === 'overview') {
+        card.innerHTML = `
+          <div class="card-header"><h3 class="card-title">Daily Snapshot</h3><span class="pill">2027 Ready</span></div>
+          <div class="grid-3">
+            <div><div class="stat-label">Tasks Done</div><div class="stat-val">${doneTasks}/${state.life.length}</div></div>
+            <div><div class="stat-label">Prayers</div><div class="stat-val">${donePrayers}/${state.prayers.length}</div></div>
+            <div><div class="stat-label">Net Balance</div><div class="stat-val">${fmtMoney(income - expense)}</div></div>
+          </div>
+        `;
+      } else if (w.id === 'prayers') {
+        card.innerHTML = `
+          <div class="card-header"><h3 class="card-title">Prayer Checklist</h3><button class="btn btn-soft btn-sm" data-jump="life">Open</button></div>
+          <div class="row">${state.prayers.map(p => `<span class="pill ${p.done ? 'ok' : ''}">${p.done ? '✓ ' : ''}${p.name}</span>`).join('')}</div>
+        `;
+      } else if (w.id === 'tasks') {
+        const upcoming = state.life.slice(0, 4);
+        card.innerHTML = `
+          <div class="card-header"><h3 class="card-title">Today’s Tasks</h3><button class="btn btn-soft btn-sm" data-jump="life">Manage</button></div>
+          ${upcoming.length ? `<div class="list">${upcoming.map(t => `<div class="list-item ${t.done ? 'done' : ''}"><span class="item-title">${t.title}</span><span class="item-meta">${t.date}</span></div>`).join('')}</div>` : '<div class="empty">No tasks yet.</div>'}
+        `;
+      } else if (w.id === 'money') {
+        card.innerHTML = `
+          <div class="card-header"><h3 class="card-title">Money Balance</h3><button class="btn btn-soft btn-sm" data-jump="money">Add Entry</button></div>
+          <div class="stat-val">${fmtMoney(income - expense)}</div>
+          <div class="item-meta">Income ${fmtMoney(income)} · Expenses ${fmtMoney(expense)}</div>
+        `;
+      } else if (w.id === 'safety') {
+        const last = backups[0];
+        card.innerHTML = `
+          <div class="card-header"><h3 class="card-title">Backup Status</h3><span class="pill ok">Protected</span></div>
+          <div class="item-meta">${last ? `Last snapshot: ${new Date(last.at).toLocaleString()} (${last.reason})` : 'No snapshots yet.'}</div>
+        `;
+      }
+      container.appendChild(card);
+    });
+
+    container.querySelectorAll('[data-jump]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.jump));
+    });
+  }
+
+  // Render Life & Prayers
+  function renderLife() {
+    const done = state.life.filter(x => x.done).length;
+    document.getElementById('life-count-pill').textContent = `${done}/${state.life.length} done`;
+    const list = document.getElementById('life-list');
+    list.innerHTML = state.life.length ? '' : '<div class="empty">Add your first task or habit above.</div>';
+    state.life.forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'list-item' + (item.done ? ' done' : '');
+      el.innerHTML = `
+        <div class="item-left">
+          <input type="checkbox" class="checkbox" ${item.done ? 'checked' : ''} data-life-toggle="${item.id}" />
+          <div>
+            <div class="item-title">${item.title}</div>
+            <div class="item-meta">${item.date}</div>
+          </div>
+        </div>
+        <button class="btn btn-danger btn-sm" data-life-del="${item.id}">Delete</button>
+      `;
+      list.appendChild(el);
+    });
+
+    list.querySelectorAll('[data-life-toggle]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        const it = state.life.find(x => x.id === chk.dataset.lifeToggle);
+        if (it) it.done = chk.checked;
+        saveState(); renderAll();
+      });
+    });
+    list.querySelectorAll('[data-life-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.life = state.life.filter(x => x.id !== btn.dataset.lifeDel);
+        saveState(); renderAll();
+      });
+    });
+
+    const pList = document.getElementById('prayer-list');
+    pList.innerHTML = '';
+    state.prayers.forEach(p => {
+      const el = document.createElement('div');
+      el.className = 'list-item' + (p.done ? ' done' : '');
+      el.innerHTML = `
+        <div class="item-left">
+          <input type="checkbox" class="checkbox" ${p.done ? 'checked' : ''} data-p-toggle="${p.id}" />
+          <div>
+            <div class="item-title">${p.name}</div>
+            <div class="item-meta">${p.time}</div>
+          </div>
+        </div>
+      `;
+      pList.appendChild(el);
+    });
+    pList.querySelectorAll('[data-p-toggle]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        const p = state.prayers.find(x => x.id === chk.dataset.pToggle);
+        if (p) p.done = chk.checked;
+        saveState(); renderAll();
+      });
+    });
+  }
+
+  // Render Money
+  function renderMoney() {
+    const income = state.money.filter(x => x.type === 'income').reduce((s, x) => s + Number(x.amount), 0);
+    const expense = state.money.filter(x => x.type === 'expense').reduce((s, x) => s + Number(x.amount), 0);
+    document.getElementById('money-income').textContent = fmtMoney(income);
+    document.getElementById('money-expense').textContent = fmtMoney(expense);
+    document.getElementById('money-net').textContent = fmtMoney(income - expense);
+
+    const list = document.getElementById('money-list');
+    list.innerHTML = state.money.length ? '' : '<div class="empty">No transactions yet.</div>';
+    state.money.slice().reverse().forEach(m => {
+      const el = document.createElement('div');
+      el.className = 'list-item';
+      el.innerHTML = `
+        <div>
+          <div class="item-title">${m.label}</div>
+          <div class="item-meta">${m.date} · ${m.type}</div>
+        </div>
+        <div class="row" style="gap:8px;">
+          <span class="amount ${m.type}">${m.type === 'income' ? '+' : '-'}${fmtMoney(m.amount)}</span>
+          <button class="btn btn-danger btn-sm" data-m-del="${m.id}">×</button>
+        </div>
+      `;
+      list.appendChild(el);
+    });
+    list.querySelectorAll('[data-m-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.money = state.money.filter(x => x.id !== btn.dataset.mDel);
+        saveState(); renderAll();
+      });
+    });
+  }
+
+  // Render Reports
+  function buildReport(mKey) {
+    const money = state.money.filter(x => (x.date || '').startsWith(mKey));
+    const life = state.life.filter(x => (x.date || '').startsWith(mKey));
+    const income = money.filter(x => x.type === 'income').reduce((s, x) => s + Number(x.amount), 0);
+    const expense = money.filter(x => x.type === 'expense').reduce((s, x) => s + Number(x.amount), 0);
+    const done = life.filter(x => x.done).length;
+    const rate = life.length ? Math.round((done / life.length) * 100) : 0;
+    return { month: mKey, income, expense, net: income - expense, totalLife: life.length, doneLife: done, rate };
+  }
+
+  function renderReports() {
+    const mKey = document.getElementById('report-month').value || monthISO();
+    const r = buildReport(mKey);
+    document.getElementById('rep-income').textContent = fmtMoney(r.income);
+    document.getElementById('rep-expense').textContent = fmtMoney(r.expense);
+    document.getElementById('rep-net').textContent = fmtMoney(r.net);
+    document.getElementById('rep-rate').textContent = r.rate + '%';
+    document.getElementById('rep-life-summary').textContent = `${r.doneLife} of ${r.totalLife} items completed in ${mKey}.`;
+    document.getElementById('rep-progress').style.width = r.rate + '%';
+  }
+
+  // Render Safety
+  function renderSafety() {
+    document.getElementById('sb-url').value = state.supabase?.url || '';
+    document.getElementById('sb-key').value = state.supabase?.key || '';
+    const backups = loadBackups();
+    const log = document.getElementById('backup-log');
+    log.innerHTML = backups.length ? '' : '<div class="empty">No snapshots saved yet.</div>';
+    backups.forEach(b => {
+      const el = document.createElement('div');
+      el.className = 'list-item';
+      el.innerHTML = `
+        <div>
+          <div class="item-title">${b.reason}</div>
+          <div class="item-meta">${new Date(b.at).toLocaleString()}</div>
+        </div>
+        <span class="pill ok">Saved</span>
+      `;
+      log.appendChild(el);
+    });
+  }
+
+  function renderAll() {
+    renderHome();
+    renderLife();
+    renderMoney();
+    renderReports();
+    renderSafety();
+  }
+
+  // Download helper
+  function downloadJSON(filename, obj) {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  // Event Listeners
+  document.getElementById('toggle-customize-btn').addEventListener('click', () => {
+    const p = document.getElementById('customize-panel');
+    p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  });
+  document.getElementById('reset-layout-btn').addEventListener('click', () => {
+    state.layout = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
+    saveState(); renderHome(); showToast('Home layout reset');
+  });
+  document.getElementById('quick-backup-btn').addEventListener('click', () => {
+    createBackup('Manual quick snapshot');
+    renderSafety(); renderHome(); showToast('Backup snapshot saved');
+  });
+
+  document.getElementById('life-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = document.getElementById('life-title').value.trim();
+    const date = document.getElementById('life-date').value || todayISO();
+    if (!title) return;
+    state.life.unshift({ id: 'l_' + Date.now(), title, date, done: false });
+    saveState(); e.target.reset();
+    document.getElementById('life-date').value = todayISO();
+    renderAll(); showToast('Task added');
+  });
+
+  document.getElementById('reset-prayers-btn').addEventListener('click', () => {
+    state.prayers.forEach(p => p.done = false);
+    saveState(); renderAll(); showToast('Prayers reset for today');
+  });
+
+  document.getElementById('money-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const label = document.getElementById('money-label').value.trim();
+    const amount = parseFloat(document.getElementById('money-amount').value);
+    const type = document.getElementById('money-type').value;
+    const date = document.getElementById('money-date').value || todayISO();
+    if (!label || isNaN(amount)) return;
+    state.money.push({ id: 'm_' + Date.now(), label, amount, type, date });
+    saveState(); e.target.reset();
+    document.getElementById('money-date').value = todayISO();
+    renderAll(); showToast('Transaction saved');
+  });
+
+  document.getElementById('report-month').addEventListener('change', renderReports);
+  document.getElementById('export-report-btn').addEventListener('click', () => {
+    const mKey = document.getElementById('report-month').value || monthISO();
+    downloadJSON(`my-2027-report-${mKey}.json`, buildReport(mKey));
+    showToast('Monthly report downloaded');
+  });
+
+  document.getElementById('export-all-btn').addEventListener('click', () => {
+    downloadJSON(`my-2027-backup-${todayISO()}.json`, state);
+    showToast('Full backup downloaded');
+  });
+
+  document.getElementById('import-file').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        createBackup('Pre-restore safety snapshot');
+        const parsed = JSON.parse(reader.result);
+        state = { ...defaultState(), ...parsed };
+        saveState(); renderAll(); showToast('Backup restored successfully');
+      } catch {
+        showToast('Could not read that backup file');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('save-sb-btn').addEventListener('click', () => {
+    state.supabase = {
+      url: document.getElementById('sb-url').value.trim(),
+      key: document.getElementById('sb-key').value.trim()
+    };
+    saveState(); showToast('Supabase config saved locally');
+  });
+
+  // Init defaults
+  document.getElementById('life-date').value = todayISO();
+  document.getElementById('money-date').value = todayISO();
+  document.getElementById('report-month').value = monthISO();
+  maybeAutoBackup();
+  renderAll();
+})();
+</script>
+</body>
+</html>
